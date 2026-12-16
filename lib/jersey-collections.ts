@@ -1,0 +1,11 @@
+export type JerseyCompetition = { name: string; teams: string[]; image: string };
+
+export const jerseyCompetitions: JerseyCompetition[] = [
+  { name: 'English Premier League', teams: ['Arsenal', 'Chelsea', 'Liverpool', 'Manchester United', 'Manchester City', 'Tottenham'], image: 'https://images.openai.com/static-rsc-4/uCDSGR5pf0RRLMnsYL7LyaL1Fdi52e5PTMOai1mNAyjg7jSrXRajLAOKqRXfNAHjChnC7jsFHC08INU9xDC228gwKjl6RYkAviScTJCHXhM3lwqa8x2Lf9zVS7Ut8KQHVScAUPivJEy6g0W1Z9RxiWeZgdC4oD_q3kFmEOtsDQU?purpose=inline' },
+  { name: 'La Liga', teams: ['Real Madrid', 'Barcelona', 'Atletico Madrid', 'Sevilla'], image: 'https://images.openai.com/static-rsc-4/15_mWVfYtFW8bUCPETCIryIF7tCsTBUjyTVpmzBhIIUSepeVaFE4kG5leDfY0SURpnhzE-oraW49mcLMcyNUz77l6z0rLSBsiQw-b3cofCpbf1g1zUikml7Td4p10rCVq54eZ03ZECbRIqjCbcDPzFZAd10P5EPgFWAX9KHp6jQ?purpose=inline' },
+  { name: 'Serie A', teams: ['Juventus', 'AC Milan', 'Inter Milan', 'Napoli'], image: 'https://images.openai.com/static-rsc-4/cfOoHhTGXwjP2ZhjFcDlxw6cx6deBbnDrKk9EfmL1xY2ALoBlFBUU72nf6cGgMC8PTNVv_RJeyMIvmsCDCY-L_CCGEqjv54lMLkikmeCMmjuAPdoNFluB66rO-79InbPxDuzQvOARKlOG65QLpzWSpx1Xw0AjHoEMKaoXjrAx4o?purpose=inline' },
+  { name: 'Bundesliga', teams: ['Bayern Munich', 'Borussia Dortmund', 'RB Leipzig'], image: 'https://images.openai.com/static-rsc-4/06ver7QVPLkzB7M3dVSobFoW9VgXCjgrk3zbEK1crysQzDNmpWHMDkKiLEm7q7Ndpd68ef8qildPp34HvfbxISsTFEhHgQzMEH4SHVSNbTLwlUPlHPwe8thL26BhrK3g8X-3-slPNf-zrxCp3tY1dQK6hYYcqCvuMXHZdXmup-8?purpose=inline' },
+  { name: 'Ligue 1', teams: ['PSG', 'Marseille', 'Monaco'], image: 'https://images.openai.com/static-rsc-4/oxqMioaGfpfwsechkkUIJ9ZYUoaPH9KyogbN3aLhsicra6Ywe6SVspwkf11ZYDQ2r8i6b0SfAl8ps8ofLVzPTEwrEXsj32iGvxd-rFaWbxjuQ8T_FOiyiIZiRM8mIQOJ7xl9oNriSyBb1fi72-cHKeO44F_Rc8vz6f4QPzuKEZw?purpose=inline' },
+  { name: 'Champions League', teams: ['European Club Collection', 'Matchday Collection'], image: 'https://images.openai.com/static-rsc-4/DI9BcUI6p68tLR1bOs1C3fi7MyH6X2zOd8gVcsEf4OikQqM5x2OxN-pd7V38D_en38P55xHdn9FVwRUEkUiuGQ0gEWlMgTu6SnAr8s-o7xiGKxnn13pIqTvGq9Di2dHFi4c532oKimnY3hqZhvBmr0HM-BnXFKWlZgC1i59kTQA?purpose=inline' },
+  { name: 'Other Collections', teams: ['National Teams', 'African Football', 'International Tournaments', 'Retro & Classic'], image: 'https://images.unsplash.com/photo-1579952363873-27f3bade9f55?auto=format&fit=crop&w=900&q=80' }
+];

@@ -1,0 +1,3 @@
+import type { Metadata } from 'next'; import './styles.css'; import './brand.css'; import './categories.css'; import { CartProvider } from '@/components/cart-provider'; import { SiteHeader } from '@/components/site-header';
+export const metadata: Metadata = { title: 'Khalif Brands | Made to Stand Out', description: 'Premium jerseys, custom branding, accessories and gifts.' };
+export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) { return <html lang="en"><body><CartProvider><SiteHeader />{children}<footer>© {new Date().getFullYear()} Khalif Brands · Nairobi, Kenya · <a href="https://wa.me/254718880567">WhatsApp 0718880567</a> · <a href="tel:+254718880567">Call 0718 880 567</a></footer></CartProvider></body></html>; }

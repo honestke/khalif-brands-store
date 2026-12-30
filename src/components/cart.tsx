@@ -2,9 +2,10 @@
 import Link from "next/link";
 import { useEffect, useState, useSyncExternalStore } from "react";
 import { placeOrder } from "@/actions/shop";
-import { ksh, TEXT_MAX, type Area, type CartLine, type Product } from "@/lib/shared";
+import { ksh, TEXT_MAX, type Area, type CartLine, type Picture, type Product } from "@/lib/shared";
 import { Icon } from "./icon";
 import { Thumb } from "./photo";
+import { PictureField } from "./picture";
 import { Form } from "./ui";
 
 /* The bag lives in this browser only. */
@@ -27,7 +28,7 @@ function write(next: CartLine[]) {
 }
 const subscribe = (f: () => void) => { listeners.add(f); window.addEventListener("storage", f); return () => { listeners.delete(f); window.removeEventListener("storage", f); }; };
 const useBag = () => useSyncExternalStore(subscribe, read, () => EMPTY);
-const same = (a: CartLine, b: Omit<CartLine, "qty">) => a.id === b.id && a.option === b.option && a.text === b.text;
+const same = (a: CartLine, b: Omit<CartLine, "qty">) => a.id === b.id && a.option === b.option && a.text === b.text && a.picture?.key === b.picture?.key;
 const setQty = (l: Omit<CartLine, "qty">, qty: number) => write(qty < 1 ? read().filter((x) => !same(x, l)) : read().map((x) => (same(x, l) ? { ...x, qty: Math.min(99, qty) } : x)));
 function add(l: CartLine) {
   const old = read().find((x) => same(x, l));
@@ -48,7 +49,7 @@ function Stepper({ qty, onChange, max = 99, label }: { qty: number; onChange: (n
   );
 }
 
-export function BuyBox({ p, text, setText }: { p: Product; text: string; setText: (t: string) => void }) {
+export function BuyBox({ p, text, setText, picture, setPicture }: { p: Product; text: string; setText: (t: string) => void; picture: Picture | null; setPicture: (x: Picture | null) => void }) {
   const [option, setOption] = useState(p.options.length === 1 ? p.options[0].name : ""), [qty, setN] = useState(1), [added, setAdded] = useState(false), [missing, setMissing] = useState(false);
   const price = p.options.find((o) => o.name === option)?.price ?? p.price;
   const varies = new Set(p.options.map((o) => o.price)).size > 1;
@@ -60,13 +61,14 @@ export function BuyBox({ p, text, setText }: { p: Product; text: string; setText
           {p.options.map((o) => <label key={o.name}><input type="radio" name="option" checked={option === o.name} onChange={() => { setOption(o.name); setAdded(false); setMissing(false); }} /><span>{o.name}{varies && <small>{ksh(o.price)}</small>}</span></label>)}
         </fieldset>
       )}
-      {p.personal && <label className="personal">{p.personal} <small>Optional. Send logos to us on WhatsApp</small><input value={text} maxLength={TEXT_MAX} autoComplete="off" enterKeyHint="done" onChange={(e) => { setText(e.target.value); setAdded(false); }} /></label>}
+      {p.personal && <label className="personal">{p.personal} <small>Optional{!p.upload && ". Send logos to us on WhatsApp"}</small><input value={text} maxLength={TEXT_MAX} autoComplete="off" enterKeyHint="done" onChange={(e) => { setText(e.target.value); setAdded(false); }} /></label>}
+      {p.upload && <PictureField picture={picture} setPicture={(x) => { setPicture(x); setAdded(false); }} />}
       {p.stock === 0 ? <p className="soldout">Sold out for now. Message us and we&apos;ll tell you when it&apos;s back.</p> : (
         <div className="buybar">
           <p className={`added${missing ? " bad" : ""}`} role="status">{missing ? `Choose a ${p.option_name.toLowerCase()} first` : added && <>Added. <Link href="/cart">Go to your bag</Link></>}</p>
           <div className="buyrow">
           <Stepper qty={qty} max={p.stock ?? 99} onChange={(n) => setN(Math.max(1, n))} label="How many" />
-          <button className="btn gold" onClick={() => { if (p.options.length && !option) { setMissing(true); document.querySelector(".choices")?.scrollIntoView({ block: "center", behavior: "smooth" }); return; } add({ id: p.id, option, text: p.personal ? text.replace(/\s+/g, " ").trim() : "", qty }); setAdded(true); setN(1); }}>Add to bag</button>
+          <button className="btn gold" onClick={() => { if (p.options.length && !option) { setMissing(true); document.querySelector(".choices")?.scrollIntoView({ block: "center", behavior: "smooth" }); return; } add({ id: p.id, option, text: p.personal ? text.replace(/\s+/g, " ").trim() : "", ...(p.upload && picture && { picture }), qty }); setAdded(true); setN(1); }}>Add to bag</button>
           </div>
         </div>
       )}
@@ -98,9 +100,9 @@ export function Cart({ areas, exchange }: { areas: Area[]; exchange: string }) {
     <div className="cart">
       <ul className="lines">
         {rows.map(({ l, p, price, gone }) => (
-          <li key={`${l.id}-${l.option}-${l.text}`}>
-            <div className="lightbox"><Thumb src={p?.photos[0]?.small} /></div>
-            <div><h2>{p ? <Link href={`/product/${p.slug}`}>{p.name}</Link> : "Product"}</h2>{(l.option || l.text) && <p>{[l.option, l.text && `“${l.text}”`].filter(Boolean).join(", ")}</p>}{gone ? <p className="bad">{gone}</p> : <p>{ksh(price * l.qty)}</p>}</div>
+          <li key={`${l.id}-${l.option}-${l.text}-${l.picture?.key}`}>
+            <div className="lightbox"><Thumb src={l.picture?.small ?? p?.photos[0]?.small} /></div>
+            <div><h2>{p ? <Link href={`/product/${p.slug}`}>{p.name}</Link> : "Product"}</h2>{(l.option || l.text || l.picture) && <p>{[l.option, l.text && `“${l.text}”`, l.picture && "your picture"].filter(Boolean).join(", ")}</p>}{gone ? <p className="bad">{gone}</p> : <p>{ksh(price * l.qty)}</p>}</div>
             <div className="lineend"><Stepper qty={l.qty} max={p?.stock ?? 99} onChange={(n) => setQty(l, n)} label={`How many ${p?.name ?? "of this"}`} /><button type="button" className="link" onClick={() => setQty(l, 0)}>Remove</button></div>
           </li>
         ))}

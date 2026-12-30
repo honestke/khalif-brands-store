@@ -2,13 +2,15 @@
 export type Option = { name: string; price: number };
 export type Product = {
   id: number; name: string; slug: string; description: string; price: number; compare_at: number | null; category_id: number | null;
-  option_name: string; options: Option[]; personal: string; photos: { url: string; small: string; key: string }[]; video: { key: string; url: string } | null;
+  option_name: string; options: Option[]; personal: string; upload: boolean; photos: { url: string; small: string; key: string }[]; video: { key: string; url: string } | null;
   stock: number | null; active: boolean; featured: boolean; category?: string | null; category_slug?: string | null;
 };
 export type Category = { id: number; name: string; slug: string; blurb: string; n: number };
 export type Area = { id: number; name: string; fee: number | null; pickup: boolean; note: string; active: boolean };
-export type Item = { id: number; slug: string; name: string; option: string; text?: string; price: number; qty: number };
-export type CartLine = { id: number; option: string; text: string; qty: number };
+export type Item = { id: number; slug: string; name: string; option: string; text?: string; picture?: string; price: number; qty: number };
+/** A picture the customer uploaded. */
+export type Picture = { key: string; small: string };
+export type CartLine = { id: number; option: string; text: string; picture?: Picture; qty: number };
 
 export const TEXT_MAX = 60;
 export const ksh = (n: number) => `KSh ${n.toLocaleString("en-KE")}`;
@@ -22,6 +24,6 @@ export const HELLO = "Hello from Khalif Brands website";
 export const nice = (phone: string) => phone.replace(/^\+254(\d{3})(\d{3})/, "0$1 $2 ");
 export const when = (d: string | Date) => new Date(d).toLocaleString("en-GB", { timeZone: "Africa/Nairobi", day: "numeric", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit" });
 /** What a customer chose, in brackets after the product name. */
-export const extra = (i: { option: string; text?: string }) => { const x = [i.option, i.text && `“${i.text}”`].filter(Boolean).join(", "); return x && ` (${x})`; };
+export const extra = (i: { option: string; text?: string; picture?: unknown }) => { const x = [i.option, i.text && `“${i.text}”`, i.picture && "own picture"].filter(Boolean).join(", "); return x && ` (${x})`; };
 
 export const VIDEO_MB = 45;

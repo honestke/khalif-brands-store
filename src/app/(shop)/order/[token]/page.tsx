@@ -7,6 +7,8 @@ import { extra, HELLO, ksh, nice, orderNo, STATUSES, wa, when, type Item } from 
 import { payNow, sayPaid } from "@/actions/shop";
 import { lastPayment, mpesaOn } from "@/lib/mpesa";
 import { Watcher } from "@/components/watcher";
+import { small, urlOf } from "@/lib/storage";
+import { siteUrl } from "@/lib/mpesa";
 import { Form } from "@/components/ui";
 
 export const metadata: Metadata = { title: "Your order", robots: { index: false }, referrer: "no-referrer" };
@@ -20,7 +22,7 @@ export default async function OrderPage({ params }: { params: Promise<{ token: s
   if (!o) notFound();
   const s = await getSettings(), items = o.items as Item[], total = o.subtotal + (o.fee ?? 0), open = !o.paid && o.status !== "cancelled";
   const last = mpesaOn && open ? await lastPayment(o.id) : null, waiting = last?.status === "pending" && last.fresh;
-  const text = [`${HELLO}. My order ${orderNo(o.id)}:`, ...items.map((i) => `${i.qty} x ${i.name}${extra(i)} ${ksh(i.price * i.qty)}`), ...(o.pickup || o.fee === null ? [] : [`Delivery ${ksh(o.fee)}`]), `Total ${ksh(total)}${o.fee === null ? " + delivery" : ""}`, `${o.name}, ${o.area}${o.address ? `: ${o.address}` : ""}`, ...(o.pickup ? [] : ["Please confirm delivery."])].join("\n");
+  const text = [`${HELLO}. My order ${orderNo(o.id)}:`, ...items.flatMap((i) => [`${i.qty} x ${i.name}${extra(i)} ${ksh(i.price * i.qty)}`, ...(i.picture ? [`Picture: ${new URL(urlOf(i.picture), siteUrl())}`] : [])]), ...(o.pickup || o.fee === null ? [] : [`Delivery ${ksh(o.fee)}`]), `Total ${ksh(total)}${o.fee === null ? " + delivery" : ""}`, `${o.name}, ${o.area}${o.address ? `: ${o.address}` : ""}`, ...(o.pickup ? [] : ["Please confirm delivery."])].join("\n");
   return (
     <section className="paper full"><div className="wrap order">
       <h1>{o.status === "new" ? `Thank you, ${o.name.split(" ")[0]}` : `Order ${orderNo(o.id)}`}</h1>
@@ -30,7 +32,7 @@ export default async function OrderPage({ params }: { params: Promise<{ token: s
       <div className="ordercols">
         <div className="panel">
           <h2>{orderNo(o.id)}</h2><p className="fine">{when(o.created_at)}. {STATUSES[o.status]}{o.paid ? ". Paid" : ""}</p>
-          <ul className="olines">{items.map((i, n) => <li key={n}><span>{i.qty} × {i.name}{extra(i)}</span><span>{ksh(i.price * i.qty)}</span></li>)}</ul>
+          <ul className="olines">{items.map((i, n) => <li key={n}><span>{i.picture && <img src={urlOf(small(i.picture))} alt="Your picture" />}{i.qty} × {i.name}{extra(i)}</span><span>{ksh(i.price * i.qty)}</span></li>)}</ul>
           <dl className="sum">{!o.pickup && <div><dt>Delivery</dt><dd>{o.fee === null ? "We'll confirm" : ksh(o.fee)}</dd></div>}<div className="total"><dt>Total</dt><dd>{ksh(total)}{o.fee === null && " + delivery"}</dd></div></dl>
           <p>{o.area}{o.address && `: ${o.address}`}</p>
         </div>

@@ -6,6 +6,7 @@ import { id, json, need, phone, str, UserError, type Result } from "@/lib/form";
 import { clientIp, limit } from "@/lib/auth";
 import { guard } from "@/lib/guard";
 import { refreshShop } from "@/lib/saved";
+import { PICTURE_RE } from "@/lib/storage";
 import { requestPayment } from "@/lib/mpesa";
 import { getSettings } from "@/lib/settings";
 import { HELLO, quoteNo, TEXT_MAX, wa, type CartLine, type Item, type Option } from "@/lib/shared";
@@ -13,7 +14,7 @@ import { HELLO, quoteNo, TEXT_MAX, wa, type CartLine, type Item, type Option } f
 /** Prices, options and stock always come from the database, never from the browser. */
 export async function placeOrder(_: Result, fd: FormData): Promise<Result> {
   return guard(async () => {
-    const lines = (json(fd, "items") as CartLine[]).slice(0, 40).map((l) => ({ id: Number(l?.id), option: String(l?.option ?? ""), text: String(l?.text ?? "").replace(/\s+/g, " ").trim().slice(0, TEXT_MAX), qty: Number(l?.qty) }));
+    const lines = (json(fd, "items") as CartLine[]).slice(0, 40).map((l) => ({ id: Number(l?.id), option: String(l?.option ?? ""), text: String(l?.text ?? "").replace(/\s+/g, " ").trim().slice(0, TEXT_MAX), picture: String(l?.picture?.key ?? ""), qty: Number(l?.qty) }));
     if (!lines.length) throw new UserError("Your bag is empty.");
     if (lines.some((l) => !Number.isInteger(l.id) || l.id < 1 || l.id >= 2 ** 31 || !Number.isInteger(l.qty) || l.qty < 1 || l.qty > 99)) throw new UserError("Something in your bag isn't right. Remove it and add it again.");
     const name = need(fd, "name", "Your name", 80), tel = phone(need(fd, "phone", "Your phone number", 30));
@@ -31,7 +32,7 @@ export async function placeOrder(_: Result, fd: FormData): Promise<Result> {
         if (!p) throw new UserError("One of the things in your bag is no longer sold. Remove it to carry on.");
         const opts = p.options as Option[], opt = opts.find((o) => o.name === l.option);
         if (opts.length ? !opt : l.option) throw new UserError(`The choices for ${p.name} have changed. Remove it and add it again.`);
-        return { id: p.id, slug: p.slug, name: p.name, option: l.option, text: p.personal ? l.text : "", price: opt?.price ?? p.price, qty: l.qty };
+        return { id: p.id, slug: p.slug, name: p.name, option: l.option, text: p.personal ? l.text : "", ...(p.upload && PICTURE_RE.test(l.picture) && { picture: l.picture }), price: opt?.price ?? p.price, qty: l.qty };
       });
       for (const pid of ids) {
         const p = rows.get(pid)!, want = items.filter((i) => i.id === pid).reduce((n, i) => n + i.qty, 0);

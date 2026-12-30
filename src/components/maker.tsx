@@ -13,6 +13,7 @@ export function Maker({ things, children }: { things: Thing[]; children: React.R
         {t && <div className="try">
           <label>Type your name<input value={text} maxLength={24} onChange={(e) => setText(e.target.value)} placeholder="Wanjiku" autoComplete="off" enterKeyHint="done" /></label>
           <Link className="btn ink" href={`/product/${t.slug}${text.trim() ? `?text=${encodeURIComponent(text.trim())}` : ""}`}>Order this {t.label === "T-shirt" ? t.label : t.label.toLowerCase()}, {t.price}</Link>
+          <Link className="ownlink" href={`/product/${t.slug}#picture`}>Or put your own picture on it</Link>
         </div>}
       </div>
       {t && <div className="stage"><Printed key={t.slug} photo={t.photo} text={text.trim() || "Your name"} alt={t.label} />

@@ -14,6 +14,8 @@ const BUILT_IN = /^shop-[a-z0-9-]+\.webp$/;
 export const KEY_RE = /^([a-f0-9-]{36}(-s)?|shop-[a-z0-9-]+)\.webp$/;
 export const localPath = (key: string) => path.join(DATA_DIR, "photos", key);
 export const urlOf = (key: string) => BUILT_IN.test(key) ? `/p/${key}` : `${BASE}/photos/${key}`;
+/** A customer's own picture. */
+export const PICTURE_RE = /^[a-f0-9-]{36}\.webp$/;
 export const small = (key: string) => key.replace(".webp", "-s.webp");
 
 export async function save(key: string, data: Buffer) {

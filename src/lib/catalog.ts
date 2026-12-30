@@ -8,7 +8,7 @@ const BASE = "select p.*, c.name as category, c.slug as category_slug from produ
 /** Only what the page needs: this object is sent to the browser. */
 export const toProduct = (r: Row): Product => ({
   id: r.id, name: r.name, slug: r.slug, description: r.description, price: r.price, compare_at: r.compare_at, category_id: r.category_id,
-  option_name: r.option_name, options: r.options, personal: r.personal, video: r.video_file ? { key: r.video_file, url: videoUrl(r.video_file) } : null, stock: r.stock, active: r.active, featured: r.featured,
+  option_name: r.option_name, options: r.options, personal: r.personal, upload: r.upload, video: r.video_file ? { key: r.video_file, url: videoUrl(r.video_file) } : null, stock: r.stock, active: r.active, featured: r.featured,
   category: r.category, category_slug: r.category_slug, photos: (r.photos as string[]).map((key) => ({ key, url: urlOf(key), small: urlOf(small(key)) })),
 });
 

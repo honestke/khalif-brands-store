@@ -1,6 +1,8 @@
 /* Tables are created by the shop itself the first time it starts. Add changes as a new entry at the end. */
 const sizes = (price: number) => JSON.stringify(["S", "M", "L", "XL", "XXL"].map((name) => ({ name, price })));
 
+const cloth = (price: number) => JSON.stringify(["Black", "White"].flatMap((c) => ["S", "M", "L", "XL", "XXL"].map((s) => ({ name: `${c} ${s}`, price }))));
+
 export const MIGRATIONS: string[] = [
 `create table settings (key text primary key, value jsonb not null);
 create table users (id serial primary key, email text not null unique, name text not null, password_hash text not null, created_at timestamptz not null default now());
@@ -104,5 +106,28 @@ select v.name, v.slug, v.description, v.price, (select id from categories where 
   ('Kenya Jersey, Geometric Lion, White', 'kenya-jersey-geometric-lion-white', 'A light Kenya supporter jersey with a geometric lion design and the flag on the chest. White.', 2500, '${sizes(2500)}', '["shop-lion-white.webp"]', false, 6),
   ('Kenya Jersey, Geometric Lion, Black', 'kenya-jersey-geometric-lion-black', 'A light Kenya supporter jersey with a geometric lion design and the flag on the chest. Black.', 2500, '${sizes(2500)}', '["shop-lion-black.webp"]', false, 7)
 ) v(name, slug, description, price, options, photos, featured, n) on conflict (slug) do nothing;
+`,
+`-- Customers' own pictures, hoodies, and our own art.
+alter table products add column upload boolean not null default false;
+update products set upload=true where slug in ('signature-custom-tee', 'branded-ceramic-mug', 'personalised-phone-cover');
+insert into products (name, slug, description, price, category_id, option_name, options, personal, upload, photos, active, featured, created_at)
+select 'Custom Hoodie', 'custom-hoodie', 'A warm hoodie printed with your picture, words or logo.', 2500, (select id from categories where slug='custom-branding'), 'Size', '${sizes(2500)}'::jsonb, 'Words to print', true, '["shop-eg-hoodie.webp"]'::jsonb, true, true, now() on conflict (slug) do nothing;
+update categories set blurb='T-shirts, hoodies and promotional items' where slug='custom-branding' and blurb='T-shirts, corporate gifts and promotional items';
+insert into categories (name, slug, blurb, sort) values ('Art collection', 'art-collection', 'Our own art on T-shirts and hoodies', 0) on conflict (slug) do nothing;
+insert into products (name, slug, description, price, category_id, option_name, options, photos, active, created_at)
+select v.name, v.slug, v.description, v.price, (select id from categories where slug='art-collection'), 'Colour and size', v.options::jsonb, v.photos::jsonb, true, now() - v.n * interval '1 second' from (values
+  ('Golden Hour T-shirt', 'golden-hour-t-shirt', 'An acacia against a Nairobi sunset. Our own art, printed on a cotton T-shirt. In black or white.', 1500, '${cloth(1500)}', '["shop-art-sun-tee-black.webp","shop-art-sun-tee-white.webp"]', 0),
+  ('Golden Hour Hoodie', 'golden-hour-hoodie', 'An acacia against a Nairobi sunset. Our own art, printed on a warm hoodie. In black or white.', 2500, '${cloth(2500)}', '["shop-art-sun-hood-white.webp","shop-art-sun-hood-black.webp"]', 1),
+  ('No Fear Hoodie', 'no-fear-hoodie', 'A lion made of sharp, bold shapes. Simba wa Nairobi. Our own art, printed on a warm hoodie. In black or white.', 2500, '${cloth(2500)}', '["shop-art-lion-hood-white.webp","shop-art-lion-hood-black.webp"]', 2),
+  ('No Fear T-shirt', 'no-fear-t-shirt', 'A lion made of sharp, bold shapes. Simba wa Nairobi. Our own art, printed on a cotton T-shirt. In black or white.', 1500, '${cloth(1500)}', '["shop-art-lion-tee-black.webp","shop-art-lion-tee-white.webp"]', 3),
+  ('Nairobi T-shirt', 'nairobi-t-shirt', 'The city skyline under a warm sky. City in the sun. Our own art, printed on a cotton T-shirt. In black or white.', 1500, '${cloth(1500)}', '["shop-art-city-tee-black.webp","shop-art-city-tee-white.webp"]', 4),
+  ('Nairobi Hoodie', 'nairobi-hoodie', 'The city skyline under a warm sky. City in the sun. Our own art, printed on a warm hoodie. In black or white.', 2500, '${cloth(2500)}', '["shop-art-city-hood-white.webp","shop-art-city-hood-black.webp"]', 5),
+  ('Own Orbit Hoodie', 'own-orbit-hoodie', 'A twisted check globe in blue, gold and black. Move different. Our own art, printed on a warm hoodie. In black or white.', 2500, '${cloth(2500)}', '["shop-art-orb-hood-white.webp","shop-art-orb-hood-black.webp"]', 6),
+  ('Own Orbit T-shirt', 'own-orbit-t-shirt', 'A twisted check globe in blue, gold and black. Move different. Our own art, printed on a cotton T-shirt. In black or white.', 1500, '${cloth(1500)}', '["shop-art-orb-tee-black.webp","shop-art-orb-tee-white.webp"]', 7),
+  ('Stand Guard T-shirt', 'stand-guard-t-shirt', 'A shield and two spears, with 254 underneath. Our own art, printed on a cotton T-shirt. In black or white.', 1500, '${cloth(1500)}', '["shop-art-shield-tee-black.webp","shop-art-shield-tee-white.webp"]', 8),
+  ('Stand Guard Hoodie', 'stand-guard-hoodie', 'A shield and two spears, with 254 underneath. Our own art, printed on a warm hoodie. In black or white.', 2500, '${cloth(2500)}', '["shop-art-shield-hood-white.webp","shop-art-shield-hood-black.webp"]', 9),
+  ('Mount Kenya Hoodie', 'mount-kenya-hoodie', 'The mountain drawn in map lines, with its height. Our own art, printed on a warm hoodie. In black or white.', 2500, '${cloth(2500)}', '["shop-art-peak-hood-white.webp","shop-art-peak-hood-black.webp"]', 10),
+  ('Mount Kenya T-shirt', 'mount-kenya-t-shirt', 'The mountain drawn in map lines, with its height. Our own art, printed on a cotton T-shirt. In black or white.', 1500, '${cloth(1500)}', '["shop-art-peak-tee-black.webp","shop-art-peak-tee-white.webp"]', 11)
+) v(name, slug, description, price, options, photos, n) on conflict (slug) do nothing;
 `,
 ];

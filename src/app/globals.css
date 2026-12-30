@@ -162,7 +162,7 @@ body:has(.checkout) .float { display: none; }
 /* Header: white, so the logo keeps its own colours */
 .top { background: #fff; border-bottom: 1px solid var(--line); backdrop-filter: none; padding-block: 10px; } .top nav a:hover { color: var(--hot); } .top nav a, .top .baglink { font-size: 17px; }
 .brand { gap: 12px; } .brand .mark { width: auto; height: 54px; } .brand .word { width: auto; height: 25px; } .float .icon { color: var(--gold); } .float { text-decoration: none; }
-.foot { background: var(--ink); color: #fff; } .foot img { width: 190px; height: auto; filter: invert(1); margin-bottom: 14px; } .foot :focus-visible { outline-color: #fff; }
+.foot { background: var(--blue); color: var(--ink); } .foot h2 { color: var(--ink); } .foot img { width: 190px; height: auto; margin-bottom: 14px; } .foot :focus-visible { outline-color: var(--ink); }
 
 body:has(.buybar) .float { display: none !important; } .upload { justify-self: start; }
 
@@ -173,7 +173,7 @@ body:has(.buybar) .float { display: none !important; } .upload { justify-self: s
 .stage { position: relative; display: grid; place-items: center; align-content: center; gap: 8px; padding: 24px var(--pad) 32px; }
 .pick { display: flex; gap: 6px; background: #fff; border-radius: 99px; padding: 5px; } .pick button { border: 0; background: none; border-radius: 99px; min-height: 44px; padding: 0 20px; font-weight: 700; } .pick button[aria-pressed=true] { background: var(--ink); color: #fff; }
 .tiles { display: grid; grid-template-columns: repeat(4, 1fr); gap: 30px 20px; } .tiles a { display: block; text-decoration: none; } .tiles .pic { display: block; aspect-ratio: 1.15; border-radius: var(--r); overflow: hidden; margin-bottom: 12px; } .tiles .pic img { width: 100%; height: 100%; object-fit: cover; transition: transform .35s ease; } .tiles a:hover img { transform: scale(1.05); } .tiles b { display: block; font: 700 20px/1.2 var(--display); letter-spacing: -.02em; } .tiles small { display: block; font-size: 16px; color: var(--soft); margin-top: 4px; }
-.visit { background: var(--blue); } .visit .lead { margin: 0; }
+.visit { background: var(--ink); color: #fff; } .visit .btn.ink { background: var(--gold); border-color: var(--gold); color: var(--ink); } .visit .btn.ink:hover { background: #fff; border-color: #fff; } .visit .btn.line { border-color: #fff; color: #fff; } .visit .btn.line:hover { background: #fff; color: var(--ink); } .visit :focus-visible { outline-color: var(--gold); } .visit .lead { margin: 0; }
 @media (max-width: 860px) {
   .top { background: #fff; padding-block: 8px; } .brand img.mark { width: auto; height: 46px; } .brand img.word { width: auto; height: 22px; } .foot > div:first-child { grid-column: 1 / -1; } .foot img { width: 170px; height: auto; }
   .tabs { background: #fff; border-color: var(--line); } .tabs a { color: var(--soft); } .tabs a[aria-current] { color: var(--ink); } .tabs a[aria-current] .icon { background: var(--gold); border-radius: 99px; padding: 3px 14px; width: 52px; height: 28px; } .tabs :focus-visible { outline-color: var(--hot); }
@@ -187,3 +187,7 @@ body:has(.buybar) .float { display: none !important; } .upload { justify-self: s
 .printed { display: block; width: 100%; height: 100%; } .words { text-anchor: middle; } .gallery > .fine { margin-top: 10px; }
 .stage { padding: 0; overflow: hidden; } .stage .printed { position: absolute; inset: 0; } .stage .pick { position: absolute; bottom: 20px; box-shadow: 0 2px 14px rgb(0 0 0 / .18); white-space: nowrap; }
 @media (max-width: 800px) { .stage { height: 37svh; min-height: 240px; } .stage .pick { bottom: 12px; } }
+.ownpic { display: grid; gap: 4px; margin-top: 20px; scroll-margin-top: 100px; } .ownpic small { font-size: 15px; color: var(--soft); } .ownpic > div { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin-top: 6px; } .ownpic img, .olines img { width: 56px; height: 56px; object-fit: contain; border-radius: 10px; background: #e9eef1; }
+.olines img { vertical-align: middle; margin-right: 10px; } .custpic { display: flex; align-items: center; margin-top: 8px; font-weight: 600; } .ownlink { font-weight: 700; justify-self: start; padding: 8px 0; }
+.paper.art { padding-bottom: 0; }
+@media (max-width: 480px) { .pick { gap: 2px; padding: 4px; } .pick button { padding: 0 11px; font-size: 15px; } }

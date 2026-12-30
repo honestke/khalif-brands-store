@@ -10,16 +10,20 @@ import { printable, Thumb } from "@/components/photo";
 export default async function Home() {
   const [s, cats, all] = await Promise.all([getSettings(), listCategories(), shopProducts()]);
   const picks = all.filter((p) => p.featured).slice(0, 12), show = picks.length ? picks : all.slice(0, 12);
-  const things = [["signature-custom-tee", "T-shirt"], ["branded-ceramic-mug", "Mug"], ["personalised-phone-cover", "Phone cover"]].flatMap(([slug, label]) => {
+  const things = [["signature-custom-tee", "T-shirt"], ["custom-hoodie", "Hoodie"], ["branded-ceramic-mug", "Mug"], ["personalised-phone-cover", "Phone cover"]].flatMap(([slug, label]) => {
     const p = all.find((x) => x.slug === slug && x.personal && x.stock !== 0), photo = p?.photos.find((x) => printable(x.key));
     return p && photo ? [{ label, slug, price: ksh(p.price), photo: { key: photo.key, url: photo.url } }] : [];
   });
+  const art = all.filter((p) => p.category_slug === "art-collection");
   return (
     <>
       <Maker things={things}><h1>{s.heroTitle}</h1><p>{s.heroText}</p></Maker>
+      {art.length > 0 && <section className="paper art"><div className="wrap">
+        <Swipe title="Our own art, on shirts and hoodies" more={<Link href="/shop?category=art-collection">See all {art.length}</Link>}>{art.map((p) => <Card key={p.id} p={p} />)}</Swipe>
+      </div></section>}
       <section className="paper"><div className="wrap">
         <div className="head"><h2>What we make</h2><Link href="/quote">Need something else? Get a price</Link></div>
-        <ul className="tiles">{cats.filter((c) => c.n).map((c) => { const photo = all.find((x) => x.category_id === c.id && x.photos[0])?.photos[0].small; return (
+        <ul className="tiles">{cats.filter((c) => c.n && c.slug !== "art-collection").map((c) => { const photo = all.find((x) => x.category_id === c.id && x.photos[0])?.photos[0].small; return (
           <li key={c.id}><Link href={`/shop?category=${c.slug}`}><span className="pic"><Thumb src={photo} /></span><span><b>{c.name}</b>{c.blurb && <small>{c.blurb}</small>}</span></Link></li>); })}</ul>
       </div></section>
       <section className="paper pale"><div className="wrap">

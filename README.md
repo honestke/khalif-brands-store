@@ -1,6 +1,6 @@
 # Khalif Brands
 
-Online shop and admin for Khalif Brands: printing, design and branding in Nairobi. Next.js, PostgreSQL (Neon), photos on Vercel Blob, hosted on Vercel.
+Online shop and admin for Khalif Brands: printing, design and branding in Nairobi. Next.js, PostgreSQL (Neon), photos and customers' pictures on Vercel Blob, hosted on Vercel.
 
 ## Run it on this computer
 

@@ -4,6 +4,7 @@ import { one, q } from "@/lib/db";
 import { getSettings } from "@/lib/settings";
 import { extra, ksh, orderNo, STATUSES, wa, when, type Item } from "@/lib/shared";
 import { updateOrder } from "@/actions/admin";
+import { small, urlOf } from "@/lib/storage";
 import { Form } from "@/components/ui";
 
 export default async function Order({ params }: { params: Promise<{ id: string }> }) {
@@ -19,7 +20,7 @@ export default async function Order({ params }: { params: Promise<{ id: string }
       <div className="box stack">
         <p><b>{o.name}</b>, <a href={`tel:${o.phone}`}>{o.phone}</a><br />{o.area}{o.address && `: ${o.address}`}<br /><span className="fine">{when(o.created_at)}</span></p>
         {o.note && <p><b>Customer&apos;s note:</b> {o.note}</p>}
-        <ul className="olines">{items.map((i, k) => <li key={k}><span>{i.qty} × {i.name}{extra(i)}</span><span>{ksh(i.price * i.qty)}</span></li>)}</ul>
+        <ul className="olines">{items.map((i, k) => <li key={k}><span>{i.qty} × {i.name}{extra(i)}{i.picture && <a className="custpic" href={urlOf(i.picture)} target="_blank" rel="noreferrer"><img src={urlOf(small(i.picture))} alt="The customer's picture" />Open the full picture to print</a>}</span><span>{ksh(i.price * i.qty)}</span></li>)}</ul>
         <dl className="sum">{!o.pickup && <div><dt>Delivery</dt><dd>{o.fee === null ? "Not set yet" : ksh(o.fee)}</dd></div>}<div className="total"><dt>Total</dt><dd>{ksh(total)}</dd></div></dl>
         {o.says_paid_at && !o.paid && <p className="note">The customer said they paid on {when(o.says_paid_at)}. Check that the money arrived, then tick Paid.</p>}
       </div>

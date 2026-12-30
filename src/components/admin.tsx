@@ -120,6 +120,7 @@ export function ProductForm({ p, cats }: { p?: Product; cats: { id: number; name
       <div className="box stack">
         <h2>Personalising</h2>
         <label>What can customers have printed or engraved? <small>They type it on the product page. Leave empty if it can&apos;t be personalised</small><input name="personal" maxLength={40} defaultValue={p?.personal} placeholder="Name and number" /></label>
+        <label className="check"><input type="checkbox" name="upload" defaultChecked={p?.upload ?? false} />Customers can upload their own picture for it</label>
       </div>
       <div className="box stack">
         <h2>Price</h2>

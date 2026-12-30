@@ -30,7 +30,7 @@ export default async function Overview() {
         <Link href="/admin/products?show=low"><b>{n!.low}</b>running low or sold out</Link>
       </div>
       {(n!.nophoto > 0 || !(s.payNumber || mpesaOn)) && <div className="box stack"><h2>To finish setting up</h2>
-        {n!.nophoto > 0 && <p><Link href="/admin/products?show=nophoto">{n!.nophoto} product{n!.nophoto === 1 ? " needs" : "s need"} a photo</Link>. A drawing shows until you add one.</p>}
+        {n!.nophoto > 0 && <p><Link href="/admin/products?show=nophoto">{n!.nophoto} product{n!.nophoto === 1 ? " needs" : "s need"} a photo</Link>. Customers see &quot;Photo coming soon&quot; until you add one.</p>}
         {!(s.payNumber || mpesaOn) && <p><Link href="/admin/settings">Add your payment number</Link>, so customers see how to pay on their order page.</p>}</div>}
       <div className="box"><div className="bar"><h2>Latest orders</h2><Link href="/admin/orders">All orders</Link></div>{orders.length ? <OrderList orders={orders} /> : <p>No orders yet. They&apos;ll show here as soon as someone places one.</p>}</div>
     </>

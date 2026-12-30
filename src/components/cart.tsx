@@ -3,7 +3,8 @@ import Link from "next/link";
 import { useEffect, useState, useSyncExternalStore } from "react";
 import { placeOrder } from "@/actions/shop";
 import { ksh, TEXT_MAX, type Area, type CartLine, type Product } from "@/lib/shared";
-import { Art, Icon } from "./art";
+import { Icon } from "./icon";
+import { Thumb } from "./photo";
 import { Form } from "./ui";
 
 /* The bag lives in this browser only. */
@@ -98,7 +99,7 @@ export function Cart({ areas, exchange }: { areas: Area[]; exchange: string }) {
       <ul className="lines">
         {rows.map(({ l, p, price, gone }) => (
           <li key={`${l.id}-${l.option}-${l.text}`}>
-            <div className="lightbox">{p?.photos[0] ? <img src={p.photos[0].small} alt="" /> : <Art kind={p?.art ?? "gift"} seed={p?.id} text={l.text} />}</div>
+            <div className="lightbox"><Thumb src={p?.photos[0]?.small} /></div>
             <div><h2>{p ? <Link href={`/product/${p.slug}`}>{p.name}</Link> : "Product"}</h2>{(l.option || l.text) && <p>{[l.option, l.text && `“${l.text}”`].filter(Boolean).join(", ")}</p>}{gone ? <p className="bad">{gone}</p> : <p>{ksh(price * l.qty)}</p>}</div>
             <div className="lineend"><Stepper qty={l.qty} max={p?.stock ?? 99} onChange={(n) => setQty(l, n)} label={`How many ${p?.name ?? "of this"}`} /><button type="button" className="link" onClick={() => setQty(l, 0)}>Remove</button></div>
           </li>

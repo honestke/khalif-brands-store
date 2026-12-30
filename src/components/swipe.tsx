@@ -1,6 +1,6 @@
 "use client";
 import { useEffect, useRef } from "react";
-import { Icon } from "./art";
+import { Icon } from "./icon";
 
 /** One row of products. Swipe it, drag it with a mouse or use the arrows. It moves along by itself until someone touches it. */
 export function Swipe({ title, more, children }: { title: string; more: React.ReactNode; children: React.ReactNode }) {

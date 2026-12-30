@@ -8,7 +8,7 @@ const BASE = "select p.*, c.name as category, c.slug as category_slug from produ
 /** Only what the page needs: this object is sent to the browser. */
 export const toProduct = (r: Row): Product => ({
   id: r.id, name: r.name, slug: r.slug, description: r.description, price: r.price, compare_at: r.compare_at, category_id: r.category_id,
-  option_name: r.option_name, options: r.options, personal: r.personal, art: r.art, video: r.video_file ? { key: r.video_file, url: videoUrl(r.video_file) } : null, stock: r.stock, active: r.active, featured: r.featured,
+  option_name: r.option_name, options: r.options, personal: r.personal, video: r.video_file ? { key: r.video_file, url: videoUrl(r.video_file) } : null, stock: r.stock, active: r.active, featured: r.featured,
   category: r.category, category_slug: r.category_slug, photos: (r.photos as string[]).map((key) => ({ key, url: urlOf(key), small: urlOf(small(key)) })),
 });
 
@@ -28,7 +28,7 @@ export async function getProduct(by: "slug" | "id", value: string | number) {
 }
 export const listCategories = saved("categories", () =>
   q<Category>(
-    "select c.id, c.name, c.slug, c.blurb, c.art, (select count(*)::int from products p where p.category_id=c.id and p.active) as n from categories c order by c.sort, c.id"));
+    "select c.id, c.name, c.slug, c.blurb, (select count(*)::int from products p where p.category_id=c.id and p.active) as n from categories c order by c.sort, c.id"));
 
 /** Everything customers can buy, newest first. */
 export const shopProducts = saved("products", () => listProducts());

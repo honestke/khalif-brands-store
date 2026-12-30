@@ -1,7 +1,8 @@
 "use client";
 import { useState } from "react";
 import type { Product } from "@/lib/shared";
-import { Art, Icon } from "./art";
+import { Icon } from "./icon";
+import { isExample, printable, Printed, Thumb } from "./photo";
 
 /** The owner's own photos and video of a product. */
 export function Gallery({ p, text }: { p: Product; text: string }) {
@@ -11,8 +12,9 @@ export function Gallery({ p, text }: { p: Product; text: string }) {
   return (
     <div className="gallery">
       <div className={`lightbox main${showing ? " playing" : ""}`}>
-        {showing ? <video src={only ? `${film}#t=0.1` : film} poster={photo?.url} controls autoPlay={!only} playsInline preload="metadata" aria-label={`Video of ${p.name}`} /> : photo ? <img src={photo.url} alt={p.name} /> : <><Art kind={p.art} seed={p.id} text={text} /><span className="drawn">Drawing, not a photo of the product</span></>}
+        {showing ? <video src={only ? `${film}#t=0.1` : film} poster={photo?.url} controls autoPlay={!only} playsInline preload="metadata" aria-label={`Video of ${p.name}`} /> : !photo ? <Thumb /> : printable(photo.key) && text ? <Printed photo={photo} text={text} alt={p.name} /> : <img src={photo.url} alt={p.name} />}
       </div>
+      {!showing && isExample(photo?.key) && <p className="fine">Example photo. We confirm the exact item with you on WhatsApp.</p>}
       {(p.photos.length > 1 || (film && !only)) && (
         <div className="thumbs">
           {p.photos.length > 1 && p.photos.map((x, n) => <button key={x.key} aria-label={`Photo ${n + 1}`} aria-pressed={!play && n === i} onClick={() => { setI(n); setPlay(false); }}><img src={x.small} alt="" /></button>)}

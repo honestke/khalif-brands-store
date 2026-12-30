@@ -1,0 +1,23 @@
+Example photos from Unsplash (free to use under the Unsplash License):
+shop-eg-tee: Anomaly, https://unsplash.com/photos/WWesmHEgXDs
+shop-eg-elite: Amari Shutters, https://unsplash.com/photos/rA-d_O94TLg
+shop-eg-mug: Bec R., https://unsplash.com/photos/6TjDbd5PNTU
+shop-eg-cover: David Jusko, https://unsplash.com/photos/x4HYoBHft_Y
+shop-eg-pendant: Mariana Beltrán, https://unsplash.com/photos/ub9fS2bNSU8
+shop-eg-pendant-2: Laura Ohlman, https://unsplash.com/photos/-PftP6az2es
+shop-eg-cards: Julian Tong, https://unsplash.com/photos/6nEQKmu0tFo
+shop-eg-branding: Ana Cruz, https://unsplash.com/photos/S0qh0ONK-AE
+shop-eg-kit: Martin Zeman, https://unsplash.com/photos/fYt_0UNWzbg
+shop-eg-training: Colin Lloyd, https://unsplash.com/photos/QyLJpC8rChY
+shop-eg-premier: Vladislav Igumnov, https://unsplash.com/photos/cD-9lavab_4
+shop-eg-spanish: Omar Ramadan, https://unsplash.com/photos/V9vEuDmbyVI
+shop-eg-italian: Mattia Revelant, https://unsplash.com/photos/UWPFh4ESyMc
+shop-eg-gloves: Renaldo Kodra, https://unsplash.com/photos/loakY3LXwTo
+shop-eg-junior: Peter Burdon, https://unsplash.com/photos/AYlc19ADodk
+shop-eg-match: Carlos Felipe Ramírez Mesa, https://unsplash.com/photos/OCH9nlz0BY4
+shop-eg-balls: Vikram TKV, https://unsplash.com/photos/JO19K0HDDXI
+shop-eg-cones: oghenovo egbegbedia, https://unsplash.com/photos/vsJsZmm0zv4
+shop-eg-bibs: Janosch Jost, https://unsplash.com/photos/kXsWoAT41AU
+shop-eg-boots: Fachry Zella Devandra, https://unsplash.com/photos/Yta-zdP9PVM
+
+All other photos: Khalif Brands.

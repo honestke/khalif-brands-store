@@ -2,7 +2,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { BagLink } from "./cart";
-import { Icon } from "./art";
+import { Icon } from "./icon";
 
 /** The bar at the bottom of the screen on phones. */
 export function Tabs({ chat }: { chat: string }) {

@@ -3,7 +3,7 @@ import Link from "next/link";
 import { listCategories, listProducts, shopProducts } from "@/lib/catalog";
 import { Card } from "@/components/card";
 import { Sort } from "@/components/sort";
-import { Icon } from "@/components/art";
+import { Icon } from "@/components/icon";
 
 type Props = { searchParams: Promise<Record<string, string | string[] | undefined>> };
 const one = (v: unknown) => (typeof v === "string" ? v : "");

@@ -1,23 +1,26 @@
 import Link from "next/link";
 import { getSettings } from "@/lib/settings";
 import { listCategories, shopProducts } from "@/lib/catalog";
-import { ARTS, HELLO, ksh, nice, wa } from "@/lib/shared";
+import { HELLO, ksh, nice, wa } from "@/lib/shared";
 import { Maker } from "@/components/maker";
 import { Card } from "@/components/card";
 import { Swipe } from "@/components/swipe";
-import { Art } from "@/components/art";
+import { printable, Thumb } from "@/components/photo";
 
 export default async function Home() {
   const [s, cats, all] = await Promise.all([getSettings(), listCategories(), shopProducts()]);
-  const picks = all.filter((p) => p.featured).slice(0, 10), show = picks.length ? picks : all.slice(0, 10);
-  const things = ["tee", "jersey", "mug"].flatMap((kind) => { const p = all.find((x) => x.art === kind && x.personal && x.stock !== 0); return p ? [{ kind, label: ARTS[kind], slug: p.slug, price: ksh(p.price) }] : []; });
+  const picks = all.filter((p) => p.featured).slice(0, 12), show = picks.length ? picks : all.slice(0, 12);
+  const things = [["signature-custom-tee", "T-shirt"], ["branded-ceramic-mug", "Mug"], ["personalised-phone-cover", "Phone cover"]].flatMap(([slug, label]) => {
+    const p = all.find((x) => x.slug === slug && x.personal && x.stock !== 0), photo = p?.photos.find((x) => printable(x.key));
+    return p && photo ? [{ label, slug, price: ksh(p.price), photo: { key: photo.key, url: photo.url } }] : [];
+  });
   return (
     <>
       <Maker things={things}><h1>{s.heroTitle}</h1><p>{s.heroText}</p></Maker>
       <section className="paper"><div className="wrap">
         <div className="head"><h2>What we make</h2><Link href="/quote">Need something else? Get a price</Link></div>
-        <ul className="tiles">{cats.filter((c) => c.n).map((c, i) => { const photo = all.find((x) => x.category_id === c.id && x.photos[0])?.photos[0].small; return (
-          <li key={c.id}><Link href={`/shop?category=${c.slug}`}><span className="pic">{photo ? <img src={photo} alt="" loading="lazy" /> : <Art kind={c.art} seed={i + (i > 3 ? 1 : 0)} />}</span><span><b>{c.name}</b>{c.blurb && <small>{c.blurb}</small>}</span></Link></li>); })}</ul>
+        <ul className="tiles">{cats.filter((c) => c.n).map((c) => { const photo = all.find((x) => x.category_id === c.id && x.photos[0])?.photos[0].small; return (
+          <li key={c.id}><Link href={`/shop?category=${c.slug}`}><span className="pic"><Thumb src={photo} /></span><span><b>{c.name}</b>{c.blurb && <small>{c.blurb}</small>}</span></Link></li>); })}</ul>
       </div></section>
       <section className="paper pale"><div className="wrap">
         <Swipe title="Popular right now" more={<Link href="/shop">See all {all.length}</Link>}>

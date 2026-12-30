@@ -3,8 +3,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useState } from "react";
 import { saveProduct } from "@/actions/admin";
-import { ARTS, VIDEO_MB, type Option, type Product } from "@/lib/shared";
-import { Art } from "./art";
+import { VIDEO_MB, type Option, type Product } from "@/lib/shared";
 import { Form } from "./ui";
 
 export function AdminNav({ fresh, quotes }: { fresh: number; quotes: number }) {
@@ -58,7 +57,6 @@ const send = (to: string, file: Blob, headers: Record<string, string>, tell: (pe
 export function ProductForm({ p, cats }: { p?: Product; cats: { id: number; name: string }[] }) {
   const [photos, setPhotos] = useState(p?.photos ?? []), [busy, setBusy] = useState(""), [bad, setBad] = useState("");
   const [opts, setOpts] = useState<{ name: string; price: string }[]>(p?.options.map((o) => ({ name: o.name, price: String(o.price) })) ?? []);
-  const [art, setArt] = useState(p?.art ?? "gift");
   const change = (i: number, v: Partial<{ name: string; price: string }>) => setOpts(opts.map((o, n) => (n === i ? { ...o, ...v } : o)));
   async function upload(files: File[]) {
     setBad("");
@@ -97,12 +95,10 @@ export function ProductForm({ p, cats }: { p?: Product; cats: { id: number; name
         <h2>Photos</h2>
         <div className="photos">
           {photos.map((x, i) => <figure key={x.key}><div className="lightbox"><img src={x.small} alt={`Photo ${i + 1}`} /></div><div>{i ? <button type="button" className="link" onClick={() => setPhotos([x, ...photos.filter((y) => y !== x)])}>Make main</button> : <span className="fine">Main</span>}<button type="button" className="link danger" onClick={() => setPhotos(photos.filter((y) => y !== x))}>Remove</button></div></figure>)}
-          {!photos.length && <figure><div className="lightbox"><Art kind={art} seed={p?.id} /></div><span className="fine">Drawing for now</span></figure>}
+          {!photos.length && <p className="fine">No photo yet. Customers see &quot;Photo coming soon&quot;.</p>}
         </div>
         {photos.length < 10 && <label className="btn upload">{/photo/.test(busy) ? busy : "Add photos"}<input type="file" accept="image/*" multiple className="sr" disabled={!!busy} onChange={(e) => { const f = [...(e.target.files ?? [])]; e.target.value = ""; upload(f); }} /></label>}
         {bad && <p className="bad" role="alert">{bad}</p>}
-        {!photos.length && <label>Drawing to show until you add a photo<select name="art" value={art} onChange={(e) => setArt(e.target.value)}>{Object.entries(ARTS).map(([k, v]) => <option key={k} value={k}>{v}</option>)}</select></label>}
-        {photos.length > 0 && <input type="hidden" name="art" value={art} />}
       </div>
       <div className="box stack">
         <h2>Video</h2>

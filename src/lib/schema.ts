@@ -65,4 +65,44 @@ insert into products (name, slug, description, price, category_id, option_name, 
   ('Team Training Bibs', 'team-training-bibs', 'High-visibility bibs for quick team drills.', 2200, 8, '', '[]', '', 'bib', true, false, now() - interval '20 minutes'),
   ('Football Boots', 'football-boots', 'Light boots for the pitch.', 4800, 8, '', '[]', 'Your shoe size', 'boots', true, false, now() - interval '21 minutes');
 `,
+`-- Real photos in place of drawings, and the Kenya jerseys. Photos the owner already added are left alone.
+update products p set photos=v.photos::jsonb from (values
+  ('signature-custom-tee', '["shop-eg-tee.webp"]'),
+  ('elite-football-jersey', '["shop-eg-elite.webp"]'),
+  ('branded-ceramic-mug', '["shop-eg-mug.webp"]'),
+  ('personalised-phone-cover', '["shop-eg-cover.webp"]'),
+  ('engraved-gold-pendant', '["shop-eg-pendant.webp","shop-eg-pendant-2.webp"]'),
+  ('premium-business-cards', '["shop-eg-cards.webp"]'),
+  ('business-branding-package', '["shop-eg-branding.webp"]'),
+  ('custom-team-kit', '["shop-eg-kit.webp"]'),
+  ('training-essentials-kit', '["shop-eg-training.webp"]'),
+  ('premier-club-home-jersey', '["shop-eg-premier.webp"]'),
+  ('spanish-league-away-jersey', '["shop-eg-spanish.webp"]'),
+  ('italian-league-jersey', '["shop-eg-italian.webp"]'),
+  ('national-team-jersey', '["shop-kenya-white.webp","shop-kenya-red.webp"]'),
+  ('football-training-tracksuit', '["shop-track-black.webp"]'),
+  ('team-travel-tracksuit', '["shop-track-red.webp"]'),
+  ('goalkeeper-grip-gloves', '["shop-eg-gloves.webp"]'),
+  ('junior-goalkeeper-gloves', '["shop-eg-junior.webp"]'),
+  ('match-football', '["shop-eg-match.webp"]'),
+  ('training-football', '["shop-eg-balls.webp"]'),
+  ('agility-cone-set', '["shop-eg-cones.webp"]'),
+  ('team-training-bibs', '["shop-eg-bibs.webp"]'),
+  ('football-boots', '["shop-eg-boots.webp"]')
+) v(slug, photos) where p.slug=v.slug and p.photos='[]'::jsonb;
+update products set description='A Kenya jersey with animals, huts and acacia trees around the hem. Comes in white or red: tell us which in the order note.' where slug='national-team-jersey' and description='Show your colours on match day.';
+update products set description=description || ' Black, with red, green and white.' where slug='football-training-tracksuit' and description='A comfortable training set for all conditions.';
+update products set description=description || ' Kenya colours: red top, black trousers.' where slug='team-travel-tracksuit' and description='A matching look for the whole squad.';
+insert into products (name, slug, description, price, category_id, option_name, options, photos, active, featured, created_at)
+select v.name, v.slug, v.description, v.price, (select id from categories where slug='jerseys-and-sportswear'), 'Size', v.options::jsonb, v.photos::jsonb, true, v.featured, now() - v.n * interval '1 second' from (values
+  ('Kenya Rugby Jersey, Maasai Shield', 'kenya-rugby-jersey-maasai-shield', 'A Kenya rugby supporter jersey with a V-neck and flags on the sleeves. Red, with Maasai shields down the sides.', 3000, '${sizes(3000)}', '["shop-rugby-shield.webp"]', true, 0),
+  ('Kenya Jersey, 254 Ni Home, Black', 'kenya-jersey-254-ni-home-black', 'A Kenya jersey with the shield and spears on the chest and 254 Ni Home on the sleeve. Black pattern.', 1500, '${sizes(1500)}', '["shop-254-black.webp"]', true, 1),
+  ('Kenya Jersey, Geometric Lion, Red', 'kenya-jersey-geometric-lion-red', 'A light Kenya supporter jersey with a geometric lion design and the flag on the chest. Red.', 2500, '${sizes(2500)}', '["shop-lion-red.webp"]', true, 2),
+  ('Kenya Rugby Jersey, Lion, Red', 'kenya-rugby-jersey-lion-red', 'A Kenya rugby supporter jersey with a V-neck and flags on the sleeves. Red and black, with two roaring lions.', 3000, '${sizes(3000)}', '["shop-rugby-lion-red.webp"]', false, 3),
+  ('Kenya Rugby Jersey, Lion, Green', 'kenya-rugby-jersey-lion-green', 'A Kenya rugby supporter jersey with a V-neck and flags on the sleeves. Green and black, with two roaring lions.', 3000, '${sizes(3000)}', '["shop-rugby-lion-green.webp"]', false, 4),
+  ('Kenya Jersey, 254 Ni Home, Green', 'kenya-jersey-254-ni-home-green', 'A Kenya jersey with the shield and spears on the chest and 254 Ni Home on the sleeve. Black and green pattern.', 1500, '${sizes(1500)}', '["shop-254-green.webp"]', false, 5),
+  ('Kenya Jersey, Geometric Lion, White', 'kenya-jersey-geometric-lion-white', 'A light Kenya supporter jersey with a geometric lion design and the flag on the chest. White.', 2500, '${sizes(2500)}', '["shop-lion-white.webp"]', false, 6),
+  ('Kenya Jersey, Geometric Lion, Black', 'kenya-jersey-geometric-lion-black', 'A light Kenya supporter jersey with a geometric lion design and the flag on the chest. Black.', 2500, '${sizes(2500)}', '["shop-lion-black.webp"]', false, 7)
+) v(name, slug, description, price, options, photos, featured, n) on conflict (slug) do nothing;
+`,
 ];

@@ -9,9 +9,11 @@ const BASE = ID ? `https://${ID.toLowerCase()}.public.blob.vercel-storage.com` :
 export const isLocal = !BASE;
 const sdk = () => import("@vercel/blob");
 
-export const KEY_RE = /^[a-f0-9-]{36}(-s)?\.webp$/;
+/* The photos the shop opened with are part of the site itself (public/p) and are never deleted from storage. */
+const BUILT_IN = /^shop-[a-z0-9-]+\.webp$/;
+export const KEY_RE = /^([a-f0-9-]{36}(-s)?|shop-[a-z0-9-]+)\.webp$/;
 export const localPath = (key: string) => path.join(DATA_DIR, "photos", key);
-export const urlOf = (key: string) => `${BASE}/photos/${key}`;
+export const urlOf = (key: string) => BUILT_IN.test(key) ? `/p/${key}` : `${BASE}/photos/${key}`;
 export const small = (key: string) => key.replace(".webp", "-s.webp");
 
 export async function save(key: string, data: Buffer) {
@@ -23,7 +25,8 @@ export async function save(key: string, data: Buffer) {
   await (await sdk()).put(`photos/${key}`, data, { access: "public", addRandomSuffix: false, contentType: "image/webp", cacheControlMaxAge: 31536000 });
 }
 const drop = async (keys: string[]) => (await sdk()).del(keys).catch((e) => console.error("Files could not be deleted:", e));
-export async function remove(keys: string[]) {
+export async function remove(all: string[]) {
+  const keys = all.filter((k) => !BUILT_IN.test(k));
   if (!keys.length) return;
   if (isLocal) return void (await Promise.all(keys.map((k) => fs.rm(localPath(k), { force: true }))));
   await drop(keys.map((k) => `photos/${k}`));

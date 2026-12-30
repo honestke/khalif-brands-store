@@ -4,7 +4,7 @@ import { listCategories } from "@/lib/catalog";
 import { HELLO, nice, wa } from "@/lib/shared";
 import { BagLink } from "@/components/cart";
 import { Tabs } from "@/components/tabs";
-import { Icon } from "@/components/art";
+import { Icon } from "@/components/icon";
 
 export default async function ShopLayout({ children }: { children: React.ReactNode }) {
   const [s, cats] = await Promise.all([getSettings(), listCategories()]), chat = wa(s.whatsapp, `${HELLO}. `);

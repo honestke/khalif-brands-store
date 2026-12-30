@@ -1,5 +1,6 @@
 // The owner: sign-in, products, photos, video, stock, settings, handing over. Payment by hand (no M-Pesa keys).
 import { execFileSync } from "node:child_process";
+import { readFileSync } from "node:fs";
 import sharp from "sharp";
 import { catchWhatsApp, owner, suite } from "./kit.mjs";
 
@@ -28,11 +29,7 @@ await suite("admin", 3892, {}, async ({ base, env, start, stop, check, open, pho
   await c.evaluate((id) => localStorage.setItem("kb_bag", JSON.stringify([{ id, option: "", qty: 5, price: 1 }])), Number(edit.split("/").pop())); await c.goto(`${base}/cart`); await c.locator("text=Only 1 left").waitFor(); check("can't order more than there is", await c.locator("text=Place order").isDisabled());
   await c.locator("text=Place order").evaluate((b) => (b.disabled = false)); await c.fill("[name=name]", "T"); await c.fill("[name=phone]", "0712345678"); await c.click("text=Place order"); await said(c, "Only 1 of"); check("server refuses it too", true);
   await a.goto(`${base}/admin/orders/1`); await a.selectOption("[name=status]", "cancelled"); await a.click("text=Save order"); await said(a, "Order saved"); await a.goto(edit); check("cancelling returns stock", (await a.inputValue("[name=stock]")) === "3");
-  await a.bringToFront(); const clip = Buffer.from(await a.evaluate(async () => {
-    const v = document.createElement("canvas"); v.width = 360; v.height = 640; v.style.cssText = "position:fixed;inset:0;z-index:99"; document.body.append(v); const g = v.getContext("2d"), rec = new MediaRecorder(v.captureStream(20), { mimeType: "video/webm;codecs=vp8" }), out = [];
-    rec.ondataavailable = (e) => out.push(e.data); rec.start(100); for (let i = 0; i < 40; i++) { g.fillStyle = i % 2 ? "#f7cf1d" : "#111"; g.fillRect(0, 0, 360, 640); await new Promise((r) => setTimeout(r, 50)); }
-    await new Promise((r) => { rec.onstop = r; rec.stop(); }); v.remove(); return [...new Uint8Array(await new Blob(out).arrayBuffer())];
-  }));
+  const clip = readFileSync(new URL("./clip.webm", import.meta.url));
   check("test clip was recorded", clip.length > 1000, `${clip.length} bytes, ${clip.subarray(0, 12).toString("latin1")}`);
   await a.setInputFiles(film, { name: "fake.mp4", mimeType: "video/mp4", buffer: Buffer.from("not a video at all") }); await refused("isn't a video"); check("fake video refused", true);
   await a.goto(edit); await a.setInputFiles(film, { name: "clip.webm", mimeType: "video/webm", buffer: clip }); await a.locator(".clip video").waitFor(); await a.click("text=Save product"); await said(a, "Saved"); await c.goto(`${base}/product/test-hoodie`); await c.click("text=Watch the video"); await c.waitForFunction(() => document.querySelector("video")?.videoWidth === 360); check("video plays", true);
